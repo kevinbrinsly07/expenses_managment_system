@@ -8,6 +8,9 @@ import CorporateCardsPage from './pages/CorporateCardsPage';
 import ExpensesPage from './pages/ExpensesPage';
 import ReceiptsPage from './pages/ReceiptsPage';
 import InvoicesPage from './pages/InvoicesPage';
+import BudgetPage from './pages/BudgetPage';
+import ReportsPage from './pages/ReportsPage';
+import CategoryPage from './pages/CategoryPage';
 
 const App: React.FC = () => {
   const [token, setToken] = useState<string | null>(localStorage.getItem('token'));
@@ -43,6 +46,12 @@ const App: React.FC = () => {
         return <ReceiptsPage userId={userId} onBack={() => handleNavigate('dashboard')} />;
       case 'invoices':
         return <InvoicesPage onBack={() => handleNavigate('dashboard')} />;
+      case 'budgets':
+        return <BudgetPage />;
+      case 'categories':
+        return <CategoryPage />;
+      case 'reports':
+        return <ReportsPage />;
       default:
         return <Dashboard userId={userId} onNavigate={handleNavigate} />;
     }

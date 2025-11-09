@@ -1,10 +1,19 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { DollarSign, ArrowLeft } from 'lucide-react';
-import { expenseService } from '../services/api';
+import { expenseService, authService } from '../services/api';
 
 interface ExpenseSubmissionPageProps {
   userId: number;
   onBack: () => void;
+}
+
+interface User {
+  id: number;
+  email: string;
+  firstName: string;
+  lastName: string;
+  role: string;
+  department?: string;
 }
 
 const ExpenseSubmissionPage: React.FC<ExpenseSubmissionPageProps> = ({ userId, onBack }) => {
@@ -14,13 +23,43 @@ const ExpenseSubmissionPage: React.FC<ExpenseSubmissionPageProps> = ({ userId, o
   const [expenseDate, setExpenseDate] = useState('');
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState('');
+  const [currentUser, setCurrentUser] = useState<User | null>(null);
+
+  useEffect(() => {
+    loadUserInfo();
+  }, []);
+
+  const loadUserInfo = async () => {
+    try {
+      const response = await authService.getCurrentUser();
+      setCurrentUser(response.data);
+      console.log('Current user:', response.data);
+    } catch (error) {
+      console.error('Error loading user info', error);
+    }
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!description || !amount || !category || !expenseDate) return;
 
+    // Check if user has permission to submit expenses
+    if (!currentUser || !['EMPLOYEE', 'MANAGER', 'ADMIN'].includes(currentUser.role)) {
+      console.error('User does not have permission to submit expenses. Current user:', currentUser);
+      alert('You do not have permission to submit expenses. Please contact your administrator.');
+      return;
+    }
+
     try {
       setLoading(true);
+      console.log('Submitting expense with data:', {
+        description,
+        amount: parseFloat(amount),
+        category,
+        expenseDate: new Date(expenseDate).toISOString(),
+        userId,
+      });
+
       await expenseService.submitExpense({
         description,
         amount: parseFloat(amount),
@@ -36,6 +75,7 @@ const ExpenseSubmissionPage: React.FC<ExpenseSubmissionPageProps> = ({ userId, o
       setTimeout(() => setSuccess(''), 3000);
     } catch (error) {
       console.error('Error submitting expense', error);
+      alert('Failed to submit expense. Please try again.');
     } finally {
       setLoading(false);
     }
@@ -66,6 +106,15 @@ const ExpenseSubmissionPage: React.FC<ExpenseSubmissionPageProps> = ({ userId, o
           {success && (
             <div className="mb-6 p-4 bg-[#00ADB5]/10 border border-[#00ADB5]/20 rounded-lg text-[#00ADB5] text-center font-medium">
               {success}
+            </div>
+          )}
+
+          {/* Debug info */}
+          {currentUser && (
+            <div className="mb-6 p-4 bg-gray-100 rounded-lg">
+              <p className="text-sm text-gray-600">
+                <strong>Current User:</strong> {currentUser.firstName} {currentUser.lastName} ({currentUser.email}) | <strong>Role:</strong> {currentUser.role}
+              </p>
             </div>
           )}
 

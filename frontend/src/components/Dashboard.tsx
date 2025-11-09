@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { DollarSign, FileText, CreditCard, BarChart3, Receipt, ClipboardList, TrendingUp, Calendar, CheckCircle } from 'lucide-react';
-import { cardService, invoiceService, expenseService, receiptService } from '../services/api';
+import { DollarSign, FileText, CreditCard, BarChart3, TrendingUp, Calendar, CheckCircle, AlertTriangle, Target, Receipt, ClipboardList } from 'lucide-react';
+import { cardService, invoiceService, expenseService, receiptService, budgetService } from '../services/api';
 
 interface DashboardProps {
   userId: number;
@@ -28,6 +28,7 @@ interface Stats {
   invoices: number;
   totalSpent: number;
   approvedExpenses: number;
+  budgetAlerts: number;
 }
 
 const Dashboard: React.FC<DashboardProps> = ({ userId, onNavigate }) => {
@@ -37,18 +38,20 @@ const Dashboard: React.FC<DashboardProps> = ({ userId, onNavigate }) => {
     receipts: 0,
     invoices: 0,
     totalSpent: 0,
-    approvedExpenses: 0
+    approvedExpenses: 0,
+    budgetAlerts: 0
   });
   const [loading, setLoading] = useState(true);
 
   const loadStats = useCallback(async () => {
     try {
       setLoading(true);
-      const [cardsRes, invoicesRes, expensesRes, receiptsRes] = await Promise.all([
+      const [cardsRes, invoicesRes, expensesRes, receiptsRes, budgetsRes] = await Promise.all([
         cardService.getCardsByUser(userId),
         invoiceService.getAllInvoices(),
         expenseService.getExpensesByUser(userId),
         receiptService.getReceiptsByUser(userId),
+        budgetService.getBudgetsNearLimit(80)
       ]);
 
       const expenses = expensesRes.data as Expense[];
@@ -61,7 +64,8 @@ const Dashboard: React.FC<DashboardProps> = ({ userId, onNavigate }) => {
         invoices: invoicesRes.data.length,
         totalSpent: expenses.reduce((sum: number, exp: Expense) => sum + exp.amount, 0) +
                    receipts.reduce((sum: number, rec: Receipt) => sum + rec.amount, 0),
-        approvedExpenses: expenses.filter((exp: Expense) => exp.status.toLowerCase() === 'approved').length
+        approvedExpenses: expenses.filter((exp: Expense) => exp.status.toLowerCase() === 'approved').length,
+        budgetAlerts: budgetsRes.data.length
       });
     } catch (error) {
       console.error('Error loading stats', error);
@@ -122,6 +126,22 @@ const Dashboard: React.FC<DashboardProps> = ({ userId, onNavigate }) => {
       icon: ClipboardList,
       color: 'from-[#222831] to-[#393E46]',
       bgColor: 'bg-[#222831]/10'
+    },
+    {
+      id: 'budgets',
+      title: 'Budgets',
+      description: 'Manage budgets',
+      icon: Target,
+      color: 'from-[#222831] to-[#393E46]',
+      bgColor: 'bg-[#222831]/10'
+    },
+    {
+      id: 'reports',
+      title: 'Reports',
+      description: 'View analytics',
+      icon: TrendingUp,
+      color: 'from-[#393E46] to-[#00ADB5]',
+      bgColor: 'bg-[#393E46]/10'
     }
   ];
 
@@ -206,6 +226,32 @@ const Dashboard: React.FC<DashboardProps> = ({ userId, onNavigate }) => {
             })}
           </div>
         </div>
+
+        {/* Budget Alerts */}
+        {stats.budgetAlerts > 0 && (
+          <div className="bg-[#EEEEEE] rounded-xl shadow-lg border border-[#393E46] p-8">
+            <div className="flex items-center gap-3 mb-6">
+              <AlertTriangle size={24} className="text-red-600" />
+              <h2 className="text-2xl font-semibold text-[#222831]">Budget Alerts</h2>
+            </div>
+
+            <div className="bg-red-50 border border-red-200 rounded-lg p-4">
+              <div className="flex items-center gap-3">
+                <AlertTriangle size={20} className="text-red-600" />
+                <div className="flex-1">
+                  <p className="text-red-800 font-medium">{stats.budgetAlerts} budget(s) near or over limit</p>
+                  <p className="text-red-700 text-sm">Review your budget utilization to avoid overspending</p>
+                </div>
+                <button
+                  onClick={() => onNavigate('budgets')}
+                  className="bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700 transition-colors text-sm font-medium"
+                >
+                  View Budgets
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
 
         {/* Recent Activity */}
         <div className="bg-[#EEEEEE] rounded-xl shadow-lg border border-[#393E46] p-8">

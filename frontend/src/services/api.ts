@@ -30,10 +30,47 @@ interface ExpenseData {
   userId: number;
 }
 
+interface BudgetData {
+  name: string;
+  totalAmount: number;
+  spentAmount?: number;
+  period: string;
+  startDate?: string;
+  endDate?: string;
+  department?: string;
+  type: string;
+  active?: boolean;
+}
+
+interface CategoryData {
+  name: string;
+  description?: string;
+  icon?: string;
+  color?: string;
+  type: string;
+  active?: boolean;
+  requiresReceipt?: boolean;
+  taxRate?: number;
+}
+
+interface ReportData {
+  name: string;
+  description?: string;
+  type: string;
+  format: string;
+  startDate: string;
+  endDate: string;
+  filters?: string;
+  department?: string;
+  scheduled?: boolean;
+  scheduleFrequency?: string;
+}
+
 export const authService = {
   login: (email: string, password: string) => api.post('/auth/login', { email, password }),
   register: (firstName: string, lastName: string, email: string, password: string, role: string) =>
     api.post('/auth/register', { firstName, lastName, email, password, role }),
+  getCurrentUser: () => api.get('/auth/user'),
 };
 
 export const cardService = {
@@ -64,6 +101,47 @@ export const expenseService = {
   submitExpense: (expense: ExpenseData) => api.post('/expenses', expense),
   getExpensesByUser: (userId: number) => api.get(`/expenses/user/${userId}`),
   approveExpense: (id: number, approverId: number) => api.put(`/expenses/${id}/approve?approverId=${approverId}`),
+  rejectExpense: (id: number, approverId: number) => api.put(`/expenses/${id}/reject?approverId=${approverId}`),
+  getAllExpenses: () => api.get('/expenses'),
+};
+
+export const budgetService = {
+  getAllBudgets: () => api.get('/budgets'),
+  getBudgetsByDepartment: (department: string) => api.get(`/budgets/department/${department}`),
+  getBudgetsByUser: (userId: number) => api.get(`/budgets/user/${userId}`),
+  getBudgetById: (id: number) => api.get(`/budgets/${id}`),
+  createBudget: (budget: BudgetData) => api.post('/budgets', budget),
+  updateBudget: (id: number, budget: BudgetData) => api.put(`/budgets/${id}`, budget),
+  deleteBudget: (id: number) => api.delete(`/budgets/${id}`),
+  recalculateBudgetSpending: () => api.post('/budgets/recalculate'),
+  getBudgetsNearLimit: (threshold?: number) => api.get(`/budgets/alerts?threshold=${threshold || 80}`),
+};
+
+export const categoryService = {
+  getAllCategories: () => api.get('/categories'),
+  getAllCategoriesIncludingInactive: () => api.get('/categories/all'),
+  getCategoriesByType: (type: string) => api.get(`/categories/type/${type}`),
+  getCategoryById: (id: number) => api.get(`/categories/${id}`),
+  createCategory: (category: CategoryData) => api.post('/categories', category),
+  updateCategory: (id: number, category: CategoryData) => api.put(`/categories/${id}`, category),
+  deleteCategory: (id: number) => api.delete(`/categories/${id}`),
+  getCategoriesRequiringReceipt: () => api.get('/categories/receipt-required'),
+  initializeDefaultCategories: () => api.post('/categories/initialize'),
+};
+
+export const reportService = {
+  generateExpenseSummary: (startDate: string, endDate: string, department?: string, userId?: number) =>
+    api.get('/reports/expense-summary', { params: { startDate, endDate, department, userId } }),
+  generateBudgetUtilization: (department?: string) =>
+    api.get('/reports/budget-utilization', { params: { department } }),
+  generateCategoryAnalysis: (startDate: string, endDate: string) =>
+    api.get('/reports/category-analysis', { params: { startDate, endDate } }),
+  generateDepartmentSpending: (startDate: string, endDate: string) =>
+    api.get('/reports/department-spending', { params: { startDate, endDate } }),
+  saveReport: (report: ReportData) => api.post('/reports', report),
+  getAllReports: () => api.get('/reports'),
+  getReportById: (id: number) => api.get(`/reports/${id}`),
+  deleteReport: (id: number) => api.delete(`/reports/${id}`),
 };
 
 export default api;

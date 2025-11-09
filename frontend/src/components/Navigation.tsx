@@ -1,5 +1,5 @@
 import React from 'react';
-import { DollarSign, FileText, CreditCard, BarChart3, Receipt, ClipboardList, LogOut } from 'lucide-react';
+import { DollarSign, FileText, CreditCard, BarChart3, Receipt, ClipboardList, LogOut, Target, PieChart, Tag } from 'lucide-react';
 
 interface NavigationProps {
   currentPage: string;
@@ -50,6 +50,24 @@ const Navigation: React.FC<NavigationProps> = ({ currentPage, onPageChange, onLo
       label: 'Invoices',
       icon: ClipboardList,
       description: 'Invoice management'
+    },
+    {
+      id: 'budgets',
+      label: 'Budgets',
+      icon: Target,
+      description: 'Budget management'
+    },
+    {
+      id: 'categories',
+      label: 'Categories',
+      icon: Tag,
+      description: 'Category management'
+    },
+    {
+      id: 'reports',
+      label: 'Reports',
+      icon: PieChart,
+      description: 'Analytics & reports'
     }
   ];
 
