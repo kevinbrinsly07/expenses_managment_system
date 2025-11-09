@@ -1,29 +1,63 @@
 import React, { useState } from 'react';
-import { LogOut } from 'lucide-react';
 import Login from './components/Login';
+import Navigation from './components/Navigation';
 import Dashboard from './components/Dashboard';
+import ExpenseSubmissionPage from './pages/ExpenseSubmissionPage';
+import ReceiptUploadPage from './pages/ReceiptUploadPage';
+import CorporateCardsPage from './pages/CorporateCardsPage';
+import ExpensesPage from './pages/ExpensesPage';
+import ReceiptsPage from './pages/ReceiptsPage';
+import InvoicesPage from './pages/InvoicesPage';
 
 const App: React.FC = () => {
   const [token, setToken] = useState<string | null>(localStorage.getItem('token'));
   const [userId] = useState<number>(1); // Mock user ID, in real app decode from token
+  const [currentPage, setCurrentPage] = useState<string>('dashboard');
 
   const handleLogin = (newToken: string) => {
     setToken(newToken);
-  };  const handleLogout = () => {
+  };
+
+  const handleLogout = () => {
     localStorage.removeItem('token');
     setToken(null);
   };
 
+  const handleNavigate = (page: string) => {
+    setCurrentPage(page);
+  };
+
+  const renderCurrentPage = () => {
+    switch (currentPage) {
+      case 'dashboard':
+        return <Dashboard userId={userId} onNavigate={handleNavigate} />;
+      case 'submit-expense':
+        return <ExpenseSubmissionPage userId={userId} onBack={() => handleNavigate('dashboard')} />;
+      case 'upload-receipt':
+        return <ReceiptUploadPage userId={userId} onBack={() => handleNavigate('dashboard')} />;
+      case 'corporate-cards':
+        return <CorporateCardsPage userId={userId} onBack={() => handleNavigate('dashboard')} />;
+      case 'my-expenses':
+        return <ExpensesPage userId={userId} onBack={() => handleNavigate('dashboard')} />;
+      case 'my-receipts':
+        return <ReceiptsPage userId={userId} onBack={() => handleNavigate('dashboard')} />;
+      case 'invoices':
+        return <InvoicesPage onBack={() => handleNavigate('dashboard')} />;
+      default:
+        return <Dashboard userId={userId} onNavigate={handleNavigate} />;
+    }
+  };
+
   return (
-    <div className="max-w-7xl mx-auto p-8 min-h-screen">
+    <div className="min-h-screen bg-[#EEEEEE]">
       {!token ? (
         <Login onLogin={handleLogin} />
       ) : (
-        <div>
-          <button onClick={handleLogout} className="absolute top-8 right-8 px-4 py-2 bg-red-500 text-white border-none rounded font-semibold cursor-pointer transition-all duration-200 hover:bg-red-600 hover:-translate-y-0.5">
-            <LogOut size={16} /> Logout
-          </button>
-          <Dashboard userId={userId} />
+        <div className="flex">
+          <Navigation currentPage={currentPage} onPageChange={handleNavigate} onLogout={handleLogout} />
+          <div className="flex-1">
+            {renderCurrentPage()}
+          </div>
         </div>
       )}
     </div>
