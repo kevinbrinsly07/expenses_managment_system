@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { DollarSign } from 'lucide-react';
 import { expenseService } from '../services/api';
 
 interface ExpenseSubmissionProps {
@@ -40,19 +41,20 @@ const ExpenseSubmission: React.FC<ExpenseSubmissionProps> = ({ userId, onSubmit 
 
   return (
     <form onSubmit={handleSubmit}>
-      <div className="form-grid">
-        <div className="form-group">
-          <label>Description</label>
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="mb-6">
+          <label className="block font-semibold text-gray-700 mb-2 text-sm">Description</label>
           <input
             type="text"
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             placeholder="Enter expense description"
             required
+            className="w-full px-4 py-3 border-2 border-gray-200 rounded-lg text-base transition-all duration-200 bg-white focus:outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10"
           />
         </div>
-        <div className="form-group">
-          <label>Amount ($)</label>
+        <div className="mb-6">
+          <label className="block font-semibold text-gray-700 mb-2 text-sm">Amount ($)</label>
           <input
             type="number"
             step="0.01"
@@ -60,14 +62,16 @@ const ExpenseSubmission: React.FC<ExpenseSubmissionProps> = ({ userId, onSubmit 
             onChange={(e) => setAmount(e.target.value)}
             placeholder="0.00"
             required
+            className="w-full px-4 py-3 border-2 border-gray-200 rounded-lg text-base transition-all duration-200 bg-white focus:outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10"
           />
         </div>
-        <div className="form-group">
-          <label>Category</label>
+        <div className="mb-6">
+          <label className="block font-semibold text-gray-700 mb-2 text-sm">Category</label>
           <select
             value={category}
             onChange={(e) => setCategory(e.target.value)}
             required
+            className="w-full px-4 py-3 border-2 border-gray-200 rounded-lg text-base transition-all duration-200 bg-white focus:outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10"
           >
             <option value="">Select a category</option>
             <option value="Office Supplies">Office Supplies</option>
@@ -79,19 +83,20 @@ const ExpenseSubmission: React.FC<ExpenseSubmissionProps> = ({ userId, onSubmit 
             <option value="Other">Other</option>
           </select>
         </div>
-        <div className="form-group">
-          <label>Expense Date</label>
+        <div className="mb-6">
+          <label className="block font-semibold text-gray-700 mb-2 text-sm">Expense Date</label>
           <input
             type="date"
             value={expenseDate}
             onChange={(e) => setExpenseDate(e.target.value)}
             required
+            className="w-full px-4 py-3 border-2 border-gray-200 rounded-lg text-base transition-all duration-200 bg-white focus:outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10"
           />
         </div>
       </div>
-      <div className="form-group full-width" style={{ marginTop: '1.5rem' }}>
-        <button type="submit" className="btn btn-success" disabled={loading}>
-          {loading ? <span className="loading"></span> : '💰 Submit Expense'}
+      <div className="mt-6">
+        <button type="submit" className="w-full px-6 py-3 bg-linear-to-r from-green-500 to-green-600 text-white border-none rounded-lg text-base font-semibold cursor-pointer transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg flex items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed" disabled={loading}>
+          {loading ? <span className="inline-block w-5 h-5 border-3 border-gray-300 rounded-full border-t-green-500 animate-spin"></span> : <><DollarSign size={16} className="mr-2" />Submit Expense</>}
         </button>
       </div>
     </form>

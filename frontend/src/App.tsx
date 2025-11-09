@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
+import { LogOut } from 'lucide-react';
 import Login from './components/Login';
 import Dashboard from './components/Dashboard';
-import './App.css';
 
 const App: React.FC = () => {
   const [token, setToken] = useState<string | null>(localStorage.getItem('token'));
@@ -15,13 +15,13 @@ const App: React.FC = () => {
   };
 
   return (
-    <div className="App">
+    <div className="max-w-7xl mx-auto p-8 min-h-screen">
       {!token ? (
         <Login onLogin={handleLogin} />
       ) : (
         <div>
-          <button onClick={handleLogout} className="logout-btn">
-            🚪 Logout
+          <button onClick={handleLogout} className="absolute top-8 right-8 px-4 py-2 bg-red-500 text-white border-none rounded font-semibold cursor-pointer transition-all duration-200 hover:bg-red-600 hover:-translate-y-0.5">
+            <LogOut size={16} /> Logout
           </button>
           <Dashboard userId={userId} />
         </div>

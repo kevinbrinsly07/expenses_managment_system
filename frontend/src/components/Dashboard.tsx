@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { DollarSign, FileText, CreditCard, BarChart3, Receipt, ClipboardList } from 'lucide-react';
 import { cardService, invoiceService, expenseService, receiptService } from '../services/api';
 import ExpenseSubmission from './ExpenseSubmission';
 import ReceiptUpload from './ReceiptUpload';
@@ -83,88 +84,88 @@ const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
 
   if (loading) {
     return (
-      <div className="dashboard">
-        <div style={{ textAlign: 'center', padding: '4rem' }}>
-          <div className="loading"></div>
-          <p style={{ marginTop: '1rem', color: 'var(--gray-600)' }}>Loading dashboard...</p>
+      <div className="p-0">
+        <div className="text-center py-16">
+          <div className="inline-block w-5 h-5 border-3 border-gray-300 rounded-full border-t-indigo-500 animate-spin mx-auto"></div>
+          <p className="mt-4 text-gray-600">Loading dashboard...</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="dashboard">
-      <div className="dashboard-header">
-        <h1>Expense Management Dashboard</h1>
-        <p className="dashboard-subtitle">Manage your corporate expenses, receipts, and cards efficiently</p>
+    <div className="p-0">
+      <div className="text-center mb-12">
+        <h1 className="text-5xl font-extrabold mb-2 bg-linear-to-r from-indigo-600 to-cyan-600 bg-clip-text text-transparent">Expense Management Dashboard</h1>
+        <p className="text-gray-600 text-xl font-normal">Manage your corporate expenses, receipts, and cards efficiently</p>
       </div>
 
       {/* Stats Overview */}
-      <div className="stats-grid">
-        <div className="stat-card">
-          <div className="stat-value">{cards.length}</div>
-          <div className="stat-label">Corporate Cards</div>
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+        <div className="bg-white p-6 rounded-xl shadow-lg border border-gray-200 text-center">
+          <div className="text-4xl font-extrabold text-indigo-500 mb-2">{cards.length}</div>
+          <div className="text-gray-600 font-medium uppercase tracking-wider text-sm">Corporate Cards</div>
         </div>
-        <div className="stat-card">
-          <div className="stat-value">{expenses.length}</div>
-          <div className="stat-label">Total Expenses</div>
+        <div className="bg-white p-6 rounded-xl shadow-lg border border-gray-200 text-center">
+          <div className="text-4xl font-extrabold text-indigo-500 mb-2">{expenses.length}</div>
+          <div className="text-gray-600 font-medium uppercase tracking-wider text-sm">Total Expenses</div>
         </div>
-        <div className="stat-card">
-          <div className="stat-value">{receipts.length}</div>
-          <div className="stat-label">Receipts Uploaded</div>
+        <div className="bg-white p-6 rounded-xl shadow-lg border border-gray-200 text-center">
+          <div className="text-4xl font-extrabold text-indigo-500 mb-2">{receipts.length}</div>
+          <div className="text-gray-600 font-medium uppercase tracking-wider text-sm">Receipts Uploaded</div>
         </div>
-        <div className="stat-card">
-          <div className="stat-value">{invoices.length}</div>
-          <div className="stat-label">Invoices</div>
+        <div className="bg-white p-6 rounded-xl shadow-lg border border-gray-200 text-center">
+          <div className="text-4xl font-extrabold text-indigo-500 mb-2">{invoices.length}</div>
+          <div className="text-gray-600 font-medium uppercase tracking-wider text-sm">Invoices</div>
         </div>
       </div>
 
       {/* Main Content Grid */}
-      <div className="dashboard-grid">
+      <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-8">
         {/* Expense Submission */}
-        <div className="card section-card">
-          <div className="card-header">
-            <h3>💰 Submit Expense</h3>
+        <div className="bg-white rounded-xl shadow-lg border border-gray-200 overflow-hidden transition-all duration-300 hover:shadow-xl hover:-translate-y-1 col-span-1 lg:col-span-2 xl:col-span-1">
+          <div className="bg-linear-to-r from-indigo-600 to-indigo-700 text-white p-6 border-b border-gray-200">
+            <h3 className="text-xl font-bold flex items-center gap-2"><DollarSign size={18} />Submit Expense</h3>
           </div>
-          <div className="card-body">
+          <div className="p-6">
             <ExpenseSubmission userId={userId} onSubmit={loadData} />
           </div>
         </div>
 
         {/* Receipt Upload */}
-        <div className="card section-card">
-          <div className="card-header">
-            <h3>📄 Upload Receipt</h3>
+        <div className="bg-white rounded-xl shadow-lg border border-gray-200 overflow-hidden transition-all duration-300 hover:shadow-xl hover:-translate-y-1 col-span-1 lg:col-span-2 xl:col-span-1">
+          <div className="bg-linear-to-r from-indigo-600 to-indigo-700 text-white p-6 border-b border-gray-200">
+            <h3 className="text-xl font-bold flex items-center gap-2"><FileText size={18} />Upload Receipt</h3>
           </div>
-          <div className="card-body">
+          <div className="p-6">
             <ReceiptUpload userId={userId} onUpload={loadData} />
           </div>
         </div>
 
         {/* Corporate Cards */}
-        <div className="card">
-          <div className="card-header">
-            <h3>💳 Corporate Cards</h3>
+        <div className="bg-white rounded-xl shadow-lg border border-gray-200 overflow-hidden transition-all duration-300 hover:shadow-xl hover:-translate-y-1">
+          <div className="bg-linear-to-r from-indigo-600 to-indigo-700 text-white p-6 border-b border-gray-200">
+            <h3 className="text-xl font-bold flex items-center gap-2"><CreditCard size={18} />Corporate Cards</h3>
           </div>
-          <div className="card-body">
+          <div className="p-6">
             {cards.length === 0 ? (
-              <p style={{ color: 'var(--gray-500)', textAlign: 'center', padding: '2rem' }}>
+              <p className="text-gray-500 text-center py-8">
                 No corporate cards assigned yet.
               </p>
             ) : (
-              <ul className="data-list">
+              <ul className="list-none p-0 m-0">
                 {cards.map((card) => (
-                  <li key={card.id} className="data-item">
-                    <div className="data-item-content">
-                      <div className="data-item-title">
+                  <li key={card.id} className="p-4 border border-gray-200 rounded-lg mb-3 bg-white transition-all duration-200 hover:shadow-sm hover:border-gray-300 flex justify-between items-center">
+                    <div className="flex-1">
+                      <div className="font-semibold text-gray-900 mb-1">
                         **** **** **** {card.cardNumber.slice(-4)}
                       </div>
-                      <div className="data-item-meta">
+                      <div className="text-gray-600 text-sm">
                         Limit: ${card.spendingLimit.toLocaleString()} |
                         Spent: ${card.currentSpent.toLocaleString()}
                       </div>
                     </div>
-                    <span className={`status-badge status-active`}>Active</span>
+                    <span className="px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wide bg-green-100 text-green-600">Active</span>
                   </li>
                 ))}
               </ul>
@@ -173,26 +174,26 @@ const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
         </div>
 
         {/* Expenses */}
-        <div className="card">
-          <div className="card-header">
-            <h3>📊 My Expenses</h3>
+        <div className="bg-white rounded-xl shadow-lg border border-gray-200 overflow-hidden transition-all duration-300 hover:shadow-xl hover:-translate-y-1">
+          <div className="bg-linear-to-r from-indigo-600 to-indigo-700 text-white p-6 border-b border-gray-200">
+            <h3 className="text-xl font-bold flex items-center gap-2"><BarChart3 size={18} />My Expenses</h3>
           </div>
-          <div className="card-body">
+          <div className="p-6">
             {expenses.length === 0 ? (
-              <p style={{ color: 'var(--gray-500)', textAlign: 'center', padding: '2rem' }}>
+              <p className="text-gray-500 text-center py-8">
                 No expenses submitted yet.
               </p>
             ) : (
-              <ul className="data-list">
+              <ul className="list-none p-0 m-0">
                 {expenses.map((expense) => (
-                  <li key={expense.id} className="data-item">
-                    <div className="data-item-content">
-                      <div className="data-item-title">{expense.description}</div>
-                      <div className="data-item-meta">
+                  <li key={expense.id} className="p-4 border border-gray-200 rounded-lg mb-3 bg-white transition-all duration-200 hover:shadow-sm hover:border-gray-300 flex justify-between items-center">
+                    <div className="flex-1">
+                      <div className="font-semibold text-gray-900 mb-1">{expense.description}</div>
+                      <div className="text-gray-600 text-sm">
                         Amount: ${expense.amount.toLocaleString()}
                       </div>
                     </div>
-                    <span className={`status-badge ${getStatusClass(expense.status)}`}>
+                    <span className={`px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wide ${getStatusClass(expense.status) === 'status-approved' ? 'bg-green-100 text-green-600' : getStatusClass(expense.status) === 'status-pending' ? 'bg-yellow-100 text-yellow-600' : 'bg-red-100 text-red-600'}`}>
                       {expense.status}
                     </span>
                   </li>
@@ -203,27 +204,27 @@ const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
         </div>
 
         {/* Receipts */}
-        <div className="card">
-          <div className="card-header">
-            <h3>🧾 My Receipts</h3>
+        <div className="bg-white rounded-xl shadow-lg border border-gray-200 overflow-hidden transition-all duration-300 hover:shadow-xl hover:-translate-y-1">
+          <div className="bg-linear-to-r from-indigo-600 to-indigo-700 text-white p-6 border-b border-gray-200">
+            <h3 className="text-xl font-bold flex items-center gap-2"><Receipt size={18} />My Receipts</h3>
           </div>
-          <div className="card-body">
+          <div className="p-6">
             {receipts.length === 0 ? (
-              <p style={{ color: 'var(--gray-500)', textAlign: 'center', padding: '2rem' }}>
+              <p className="text-gray-500 text-center py-8">
                 No receipts uploaded yet.
               </p>
             ) : (
-              <ul className="data-list">
+              <ul className="list-none p-0 m-0">
                 {receipts.map((receipt) => (
-                  <li key={receipt.id} className="data-item">
-                    <div className="data-item-content">
-                      <div className="data-item-title">{receipt.fileName}</div>
-                      <div className="data-item-meta">
+                  <li key={receipt.id} className="p-4 border border-gray-200 rounded-lg mb-3 bg-white transition-all duration-200 hover:shadow-sm hover:border-gray-300 flex justify-between items-center">
+                    <div className="flex-1">
+                      <div className="font-semibold text-gray-900 mb-1">{receipt.fileName}</div>
+                      <div className="text-gray-600 text-sm">
                         Amount: ${receipt.amount.toLocaleString()} |
                         Category: {receipt.category}
                       </div>
                     </div>
-                    <span className="status-badge status-approved">Uploaded</span>
+                    <span className="px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wide bg-green-100 text-green-600">Uploaded</span>
                   </li>
                 ))}
               </ul>
@@ -232,28 +233,28 @@ const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
         </div>
 
         {/* Invoices */}
-        <div className="card">
-          <div className="card-header">
-            <h3>📋 Invoices</h3>
+        <div className="bg-white rounded-xl shadow-lg border border-gray-200 overflow-hidden transition-all duration-300 hover:shadow-xl hover:-translate-y-1">
+          <div className="bg-linear-to-r from-indigo-600 to-indigo-700 text-white p-6 border-b border-gray-200">
+            <h3 className="text-xl font-bold flex items-center gap-2"><ClipboardList size={18} />Invoices</h3>
           </div>
-          <div className="card-body">
+          <div className="p-6">
             {invoices.length === 0 ? (
-              <p style={{ color: 'var(--gray-500)', textAlign: 'center', padding: '2rem' }}>
+              <p className="text-gray-500 text-center py-8">
                 No invoices available.
               </p>
             ) : (
-              <ul className="data-list">
+              <ul className="list-none p-0 m-0">
                 {invoices.map((invoice) => (
-                  <li key={invoice.id} className="data-item">
-                    <div className="data-item-content">
-                      <div className="data-item-title">
+                  <li key={invoice.id} className="p-4 border border-gray-200 rounded-lg mb-3 bg-white transition-all duration-200 hover:shadow-sm hover:border-gray-300 flex justify-between items-center">
+                    <div className="flex-1">
+                      <div className="font-semibold text-gray-900 mb-1">
                         {invoice.invoiceNumber} - {invoice.vendorName}
                       </div>
-                      <div className="data-item-meta">
+                      <div className="text-gray-600 text-sm">
                         Amount: ${invoice.amount.toLocaleString()}
                       </div>
                     </div>
-                    <span className={`status-badge ${getStatusClass(invoice.status)}`}>
+                    <span className={`px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wide ${getStatusClass(invoice.status) === 'status-approved' ? 'bg-green-100 text-green-600' : getStatusClass(invoice.status) === 'status-pending' ? 'bg-yellow-100 text-yellow-600' : 'bg-red-100 text-red-600'}`}>
                       {invoice.status}
                     </span>
                   </li>
