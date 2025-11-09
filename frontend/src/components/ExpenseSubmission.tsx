@@ -4,6 +4,7 @@ import { expenseService } from '../services/api';
 
 interface ExpenseSubmissionProps {
   userId: number;
+  userRole?: string;
   onSubmit: () => void;
 }
 

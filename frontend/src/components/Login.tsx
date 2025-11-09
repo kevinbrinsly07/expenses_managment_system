@@ -60,7 +60,7 @@ const Login: React.FC<LoginProps> = ({ onLogin }) => {
   };
 
   return (
-    <div className="bg-[#EEEEEE] max-w-md mx-auto mt-16 p-10 rounded-xl shadow-2xl border border-[#393E46]">
+        <div className="bg-[#EEEEEE] max-w-md mx-auto p-10 rounded-xl shadow-2xl border border-[#393E46]">
       <h2 className="text-center text-2xl font-bold mb-8 bg-linear-to-r from-[#00ADB5] to-[#393E46] bg-clip-text text-transparent">{isRegister ? 'Create Account' : 'Welcome Back'}</h2>
       <form onSubmit={handleSubmit}>
         {isRegister && (

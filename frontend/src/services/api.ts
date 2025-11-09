@@ -138,6 +138,16 @@ export const reportService = {
     api.get('/reports/category-analysis', { params: { startDate, endDate } }),
   generateDepartmentSpending: (startDate: string, endDate: string) =>
     api.get('/reports/department-spending', { params: { startDate, endDate } }),
+  exportPdf: (reportType: string, startDate: string, endDate: string, department?: string, userId?: number) =>
+    api.get('/reports/export/pdf', {
+      params: { reportType, startDate, endDate, department, userId },
+      responseType: 'blob'
+    }),
+  exportExcel: (reportType: string, startDate: string, endDate: string, department?: string, userId?: number) =>
+    api.get('/reports/export/excel', {
+      params: { reportType, startDate, endDate, department, userId },
+      responseType: 'blob'
+    }),
   saveReport: (report: ReportData) => api.post('/reports', report),
   getAllReports: () => api.get('/reports'),
   getReportById: (id: number) => api.get(`/reports/${id}`),

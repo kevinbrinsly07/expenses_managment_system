@@ -20,7 +20,7 @@ public class ExpenseController {
     private ExpenseService expenseService;
 
     @PostMapping
-    @PreAuthorize("hasRole('EMPLOYEE') or hasRole('MANAGER') or hasRole('ADMIN')")
+    @PreAuthorize("hasRole('EMPLOYEE') or hasRole('ADMIN')")
     public ResponseEntity<Expense> submitExpense(@RequestBody SubmitExpenseRequest request) {
         Expense expense = expenseService.submitExpense(
                 request.getDescription(),

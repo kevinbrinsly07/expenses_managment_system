@@ -28,6 +28,8 @@ const ReportsPage: React.FC = () => {
   const [reportData, setReportData] = useState<ReportData | null>(null);
   const [loading, setLoading] = useState(false);
   const [currentUser, setCurrentUser] = useState<User | null>(null);
+  const [exportFormat, setExportFormat] = useState<'pdf' | 'excel'>('pdf');
+  const [exporting, setExporting] = useState(false);
   const [dateRange, setDateRange] = useState({
     startDate: new Date(new Date().getFullYear(), new Date().getMonth(), 1).toISOString().split('T')[0],
     endDate: new Date().toISOString().split('T')[0]
@@ -98,9 +100,36 @@ const ReportsPage: React.FC = () => {
     }
   }, [loadReportData, canManageReports]);
 
-  const exportReport = () => {
-    // In a real application, this would generate and download a PDF/Excel file
-    alert('Export functionality would be implemented here');
+  const exportReport = async () => {
+    try {
+      setExporting(true);
+
+      let response;
+      if (exportFormat === 'pdf') {
+        response = await reportService.exportPdf(activeTab, dateRange.startDate, dateRange.endDate);
+      } else {
+        response = await reportService.exportExcel(activeTab, dateRange.startDate, dateRange.endDate);
+      }
+
+      // Create blob and download
+      const blob = new Blob([response.data], {
+        type: exportFormat === 'pdf' ? 'application/pdf' : 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+      });
+
+      const url = window.URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `expense_report_${activeTab}_${dateRange.startDate}_to_${dateRange.endDate}.${exportFormat === 'pdf' ? 'pdf' : 'xlsx'}`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      window.URL.revokeObjectURL(url);
+    } catch (error) {
+      console.error('Error exporting report:', error);
+      alert('Failed to export report. Please try again.');
+    } finally {
+      setExporting(false);
+    }
   };
 
   const renderSummaryReport = () => {
@@ -317,13 +346,24 @@ const ReportsPage: React.FC = () => {
             <h1 className="text-4xl font-bold text-[#222831] mb-2">Reports & Analytics</h1>
             <p className="text-[#393E46] text-lg">Comprehensive expense analysis and insights</p>
           </div>
-          <button
-            onClick={exportReport}
-            className="bg-[#00ADB5] text-[#EEEEEE] px-6 py-3 rounded-lg hover:bg-[#00ADB5]/90 transition-colors flex items-center gap-2"
-          >
-            <Download size={20} />
-            Export Report
-          </button>
+          <div className="flex items-center gap-4">
+            <select
+              value={exportFormat}
+              onChange={(e) => setExportFormat(e.target.value as 'pdf' | 'excel')}
+              className="p-2 border border-[#393E46] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#00ADB5] bg-[#EEEEEE]"
+            >
+              <option value="pdf">PDF</option>
+              <option value="excel">Excel</option>
+            </select>
+            <button
+              onClick={exportReport}
+              disabled={exporting}
+              className="bg-[#00ADB5] text-[#EEEEEE] px-6 py-3 rounded-lg hover:bg-[#00ADB5]/90 transition-colors flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              <Download size={20} />
+              {exporting ? 'Exporting...' : 'Export Report'}
+            </button>
+          </div>
         </div>
 
         {/* Date Range Filter */}

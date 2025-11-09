@@ -24,6 +24,7 @@ const ExpenseSubmissionPage: React.FC<ExpenseSubmissionPageProps> = ({ userId, o
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState('');
   const [currentUser, setCurrentUser] = useState<User | null>(null);
+  const [showPermissionError, setShowPermissionError] = useState(false);
 
   useEffect(() => {
     loadUserInfo();
@@ -44,9 +45,9 @@ const ExpenseSubmissionPage: React.FC<ExpenseSubmissionPageProps> = ({ userId, o
     if (!description || !amount || !category || !expenseDate) return;
 
     // Check if user has permission to submit expenses
-    if (!currentUser || !['EMPLOYEE', 'MANAGER', 'ADMIN'].includes(currentUser.role)) {
+    if (!currentUser || !['EMPLOYEE', 'ADMIN'].includes(currentUser.role)) {
       console.error('User does not have permission to submit expenses. Current user:', currentUser);
-      alert('You do not have permission to submit expenses. Please contact your administrator.');
+      setShowPermissionError(true);
       return;
     }
 
@@ -195,6 +196,33 @@ const ExpenseSubmissionPage: React.FC<ExpenseSubmissionPageProps> = ({ userId, o
           </form>
         </div>
       </div>
+
+      {/* Permission Error Modal */}
+      {showPermissionError && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+          <div className="bg-[#EEEEEE] rounded-xl shadow-lg border border-[#393E46] p-8 max-w-md w-full mx-4">
+            <div className="text-center">
+              <div className="mb-4">
+                <div className="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                  <svg className="w-8 h-8 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.732 16.5c-.77.833.192 2.5 1.732 2.5z" />
+                  </svg>
+                </div>
+                <h3 className="text-xl font-semibold text-[#222831] mb-2">Permission Denied</h3>
+                <p className="text-[#393E46] mb-6">
+                  You do not have permission to submit expenses. Please contact your administrator.
+                </p>
+              </div>
+              <button
+                onClick={() => setShowPermissionError(false)}
+                className="px-6 py-2 bg-[#00ADB5] text-[#EEEEEE] rounded-lg hover:bg-[#00ADB5]/80 transition-colors duration-200"
+              >
+                OK
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

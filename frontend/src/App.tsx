@@ -60,7 +60,9 @@ const App: React.FC = () => {
   return (
     <div className="min-h-screen bg-[#EEEEEE]">
       {!token ? (
-        <Login onLogin={handleLogin} />
+        <div className="flex items-center justify-center min-h-screen">
+          <Login onLogin={handleLogin} />
+        </div>
       ) : (
         <div className="flex">
           <Navigation currentPage={currentPage} onPageChange={handleNavigate} onLogout={handleLogout} />
